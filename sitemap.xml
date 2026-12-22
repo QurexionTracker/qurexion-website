@@ -14,4 +14,6 @@
   <url><loc>https://qurexion.com/fr/</loc></url>
   <url><loc>https://qurexion.com/es/</loc></url>
   <url><loc>https://qurexion.com/it/</loc></url>
+  <url><loc>https://qurexion.com/wallet-check.html</loc><priority>0.8</priority></url>
+  <url><loc>https://qurexion.com/en/wallet-check.html</loc><priority>0.8</priority></url>
 </urlset>
