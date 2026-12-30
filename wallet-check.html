@@ -90,6 +90,7 @@ function pruefen(a,nr,v){if(nr!==lauf)return;fetch(FN,{method:'POST',headers:{'C
 $('form').addEventListener('submit',function(ev){ev.preventDefault();var a=$('adr').value.trim().toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(a)){info(T.eAdr,true);$('adr').focus();return}$('los').disabled=true;info(T.laedt);pruefen(a,++lauf,0)});
 var D=864e5,b=Date.now()-180*D,q=[1000,1040,1015,1100,1075,1165,1140,1220,1200,940,970,880,910,800,820,710,730,640];
 zeigen({n:63,tage:180,quote:.41,pnl:-9000,liq:1,dd:.46,offen_quote:1,erfuellt:5,bestanden:false,kopie:{ende:640,kurve:q.map(function(v,i){return[b+i*180/17*D,v]})},regeln:[['trades',1,63,50],['pf',0,.82,1.5],['quote',0,.41,.7],['dd',0,.46,.1],['haelften',0,null,null],['liq',0,1,0],['halten',1,5.2,1],['tag',1,.4,20],['hebel',1,25,40],['aktiv',1,2,14]].map(function(r){return{id:r[0],ok:!!r[1],ist:r[2],soll:r[3]}})},true);
+var h=location.hash.slice(1).toLowerCase();if(/^0x[0-9a-f]{40}$/.test(h)){$('adr').value=h;history.replaceState(null,'',location.pathname);$('los').click()}
 })();</script>
 <script src="assets/qx-track.js" defer></script>
 </body>
