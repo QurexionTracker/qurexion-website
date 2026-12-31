@@ -37,6 +37,16 @@ h1{font-size:30px;font-weight:900}h1 em{font-style:normal;color:var(--vl)}
 .tag{font-size:11px;color:var(--vl);background:rgba(127,13,242,.15);border:1px solid rgba(127,13,242,.35);padding:4px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
 .empty{color:var(--dim);font-size:13px;padding:10px 0}
 .hide{display:none!important}
+/* Weg vom Besuch zum Abo */
+.weg{padding:22px 24px 20px;margin-bottom:14px}.weg .ct{margin-bottom:18px;align-items:flex-start}.weg .ct p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}
+.st{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.s{position:relative;padding:0 14px 0 0;min-width:0}.s+.s{padding-left:14px;border-left:1px solid var(--line)}
+.s .col{height:132px;display:flex;align-items:flex-end;margin-bottom:14px}.s .col i{display:block;width:100%;border-radius:8px 8px 3px 3px;min-height:3px;background:linear-gradient(180deg,#a855f7,#7f0df2);box-shadow:0 0 26px rgba(127,13,242,.28)}
+.s.k2 .col i{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 0 26px rgba(16,185,129,.22)}.s .col i.nul{background:#1e2536;box-shadow:none}
+.s b{display:block;font-size:26px;font-weight:800;line-height:1.1}.s span{display:block;font-size:13.5px;color:#cbd5e1;font-weight:600;margin-top:5px;line-height:1.35}.s small{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+.note{font-size:13px;color:#cbd5e1;background:rgba(127,13,242,.1);border:1px solid rgba(127,13,242,.3);border-radius:12px;padding:11px 14px;margin-top:18px;line-height:1.5}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{font-size:12px;color:var(--muted);font-weight:600;text-align:right;padding:0 0 10px 10px}.tb td{padding:9px 0 9px 10px;text-align:right;border-top:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0;font-weight:500;color:#cbd5e1}.tb td.z{color:var(--dim);font-weight:500}
+.own{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.5}
 /* Login */
 .auth{max-width:400px;margin:60px auto 0}.auth .card{padding:28px}
 .auth h2{font-size:22px;font-weight:800;margin-bottom:6px}.auth p{color:var(--muted);font-size:14px;margin-bottom:20px}
@@ -49,7 +59,8 @@ input{width:100%;background:#070a12;border:1px solid #232a3b;border-radius:10px;
 .lock{text-align:center}.lock .ic{font-size:40px;margin-bottom:10px}
 .loading{color:var(--muted);font-size:14px;padding:40px 0;text-align:center}
 @media(max-width:900px){.grid4{grid-template-columns:1fr 1fr}.row,.row3{grid-template-columns:1fr}}
-@media(max-width:600px){.wrap{padding:20px 16px}h1{font-size:24px}.v{font-size:24px}.brand{font-size:17px}.seg button{padding:7px 10px}}
+@media(max-width:760px){.weg{padding:18px}.st{grid-template-columns:1fr}.s,.s+.s{display:grid;grid-template-columns:64px 1fr;column-gap:14px;padding:12px 0;border-left:0}.s+.s{border-top:1px solid var(--line)}.s b{grid-row:1/3;align-self:center;font-size:24px}.s span{margin:0}.s small{margin-top:2px;grid-column:2}.s .col{order:9;grid-column:1/3;height:8px;margin:9px 0 0;background:#141a28;border-radius:6px;overflow:hidden}.s .col i{height:100%!important;width:var(--w);min-width:3px;border-radius:6px;box-shadow:none}}
+@media(max-width:600px){#whoMail{display:none}.wrap{padding:20px 16px}h1{font-size:24px}.v{font-size:24px}.brand{font-size:17px}.seg button{padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -83,7 +94,7 @@ input{width:100%;background:#070a12;border:1px solid #232a3b;border-radius:10px;
   <!-- Statistik -->
   <div class="hide" id="vStats">
     <div class="head">
-      <div><h1>Website-<em>Statistik</em></h1><div class="sub">Ohne Cookies · ohne IP-Adressen · nur du hast Zugriff</div></div>
+      <div><h1>Website-<em>Statistik</em></h1><div class="sub">Ohne Cookies und ohne IP-Adressen. Nur du hast Zugriff.</div></div>
       <div class="seg" id="seg"><button data-d="1">Heute</button><button data-d="7">7 Tage</button><button data-d="30" class="on">30 Tage</button><button data-d="0">Gesamt</button></div>
     </div>
     <div id="body"><div class="loading">Lädt …</div></div>
@@ -97,12 +108,13 @@ input{width:100%;background:#070a12;border:1px solid #232a3b;border-radius:10px;
   var HERE=location.origin+location.pathname;
   var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'qx_web_auth'}});
   var $=function(id){return document.getElementById(id)};
-  var days=30, session=null;
+  var days=30, session=null, eigen=false;
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var nf=new Intl.NumberFormat('de-DE');
   var FLAG={DE:'🇩🇪 Deutschland',AT:'🇦🇹 Österreich',CH:'🇨🇭 Schweiz',US:'🇺🇸 USA',GB:'🇬🇧 Großbritannien',FR:'🇫🇷 Frankreich',ES:'🇪🇸 Spanien',IT:'🇮🇹 Italien',NL:'🇳🇱 Niederlande',BE:'🇧🇪 Belgien',LU:'🇱🇺 Luxemburg',PL:'🇵🇱 Polen',CZ:'🇨🇿 Tschechien',SE:'🇸🇪 Schweden',NO:'🇳🇴 Norwegen',DK:'🇩🇰 Dänemark',FI:'🇫🇮 Finnland',IE:'🇮🇪 Irland',PT:'🇵🇹 Portugal',TR:'🇹🇷 Türkei',GR:'🇬🇷 Griechenland',HU:'🇭🇺 Ungarn',RO:'🇷🇴 Rumänien',UA:'🇺🇦 Ukraine',AE:'🇦🇪 VAE',SG:'🇸🇬 Singapur',JP:'🇯🇵 Japan',IN:'🇮🇳 Indien',HK:'🇭🇰 Hongkong',CN:'🇨🇳 China',KR:'🇰🇷 Südkorea',AU:'🇦🇺 Australien',CA:'🇨🇦 Kanada',BR:'🇧🇷 Brasilien',MX:'🇲🇽 Mexiko','??':'🌐 Unbekannt'};
   var SRC={'X / Twitter':'𝕏 / Twitter','Direkt':'Direkt eingegeben'};
-  var PAGE={'/':'Startseite','/en/':'/en – Englisch','/en/contact':'/en – Kontakt','/kontakt':'Kontakt','/konto':'Konto','/datenschutz':'Datenschutz','/impressum':'Impressum','/agb':'AGB','/danke':'Danke (nach Kauf)','/abbruch':'Kauf abgebrochen','/bestaetigt':'E-Mail bestätigt'};
+  var DEMO={home:'Home',dashboard:'Übersicht',log:'Trades',review:'Nachbereitung',reports:'Berichte',chat:'Journal-Chat',playbooks:'Playbooks',costs:'Kosten',wealth:'Vermögen','mk-news':'News','bt-auto':'Auto-Backtest','bt-stats':'Backtest-Auswertung',coach:'KI-Coach',replay:'Trade-Replay',pretrade:'Pre-Trade-Check',backtest:'Backtesting',dayplan:'Tagesplan',propfirm:'Prop-Firm',learn:'Lernen',terminal:'Terminal',marketzone:'Markt-Charts','mk-heatmap':'Liquidationszonen','mk-review':'Marktrückblick','mk-feed':'News-Feed',orderflow:'Order Flow',calendar:'Kalender',notebook:'Notizbuch',settings:'Einstellungen',tax:'Steuer'};
+  var PAGE={'/':'Startseite','/en/':'/en – Englisch','/en/contact':'/en – Kontakt','/kontakt':'Kontakt','/terminal':'Terminal','/liquidationszonen':'Liquidationszonen','/trading-journal':'Trading-Journal','/trade-replay':'Trade-Replay','/markt-charts':'Markt-Charts','/order-flow':'Order Flow','/backtesting':'Backtesting','/tagesplan':'Tagesplan','/prop-firm':'Prop-Firm','/ki-coach':'KI-Coach','/warnungen':'Warnungen','/boersen':'Börsen','/funktionen':'Funktionen','/fuer-wen':'Für wen','/lernen':'Lernen','/versionen':'Versionen','/wallet-check':'Wallet-Check','/bitget-trading-journal':'Bitget-Journal','/konto':'Konto','/datenschutz':'Datenschutz','/impressum':'Impressum','/agb':'AGB','/danke':'Danke (nach Kauf)','/abbruch':'Kauf abgebrochen','/bestaetigt':'E-Mail bestätigt'};
 
   function show(v){['vAuth','vDenied','vStats'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});$('who').classList.toggle('hide',!session)}
   function msg(t){$('aMsg').innerHTML=t?'<div class="msg err">'+esc(t)+'</div>':''}
@@ -112,46 +124,71 @@ input{width:100%;background:#070a12;border:1px solid #232a3b;border-radius:10px;
     return items.map(function(i){return '<div class="br"><div class="bl"><span>'+esc(label?label(i.k):i.k)+'</span><b>'+nf.format(i.n)+'</b></div><div class="bt"><i style="width:'+Math.max(2,i.n/m*100).toFixed(1)+'%;background:'+color+'"></i></div></div>'}).join('');
   }
   function chart(daily){
-    var W=760,H=210,n=daily.length;
+    var eng=innerWidth<700,W=eng?340:760,H=eng?170:210,n=daily.length;
     if(!n)return '<div class="empty">Noch keine Daten.</div>';
-    var vals=daily.map(function(d){return d.v}),mx=Math.max(4,Math.max.apply(null,vals))*1.15;
+    var vals=daily.map(function(d){return d.v}),mx=Math.max(4,Math.max.apply(null,vals));
     var x=function(i){return n<2?W/2:i*W/(n-1)}, y=function(v){return H-v/mx*H};
     var pts=vals.map(function(v,i){return x(i).toFixed(1)+','+y(v).toFixed(1)}).join(' ');
     var grid=[.25,.5,.75,1].map(function(f){return '<line x1="0" x2="'+W+'" y1="'+H*f+'" y2="'+H*f+'" stroke="#141a28"/>'}).join('');
-    var step=Math.max(1,Math.ceil(n/6)),lab='';
+    var step=Math.max(1,Math.ceil(n/(eng?4:6))),lab='<text x="0" y="-6" fill="#94a3b8" font-size="11">'+Math.max.apply(null,vals)+'</text><line x1="0" x2="'+W+'" y1="'+y(Math.max.apply(null,vals)).toFixed(1)+'" y2="'+y(Math.max.apply(null,vals)).toFixed(1)+'" stroke="#2a3145" stroke-dasharray="3 4"/>';
     for(var i=0;i<n;i+=step){var d=new Date(daily[i].d);lab+='<text x="'+x(i).toFixed(0)+'" y="'+(H+22)+'" fill="#64748b" font-size="11" text-anchor="'+(i===0?'start':'middle')+'">'+d.getDate()+'.'+(d.getMonth()+1)+'.</text>'}
     var dots=n<=31?vals.map(function(v,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="3" fill="#b084ff"><title>'+new Date(daily[i].d).toLocaleDateString('de-DE')+': '+v+' Besucher</title></circle>'}).join(''):'';
-    return '<svg viewBox="0 0 '+W+' '+(H+30)+'" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f0df2" stop-opacity=".55"/><stop offset="1" stop-color="#7f0df2" stop-opacity="0"/></linearGradient></defs>'+grid+
+    return '<svg viewBox="0 -18 '+W+' '+(H+48)+'" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f0df2" stop-opacity=".55"/><stop offset="1" stop-color="#7f0df2" stop-opacity="0"/></linearGradient></defs>'+grid+
       (n>1?'<polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="url(#g)"/><polyline points="'+pts+'" fill="none" stroke="#b084ff" stroke-width="2.5" stroke-linejoin="round"/>':'')+dots+lab+'</svg>';
+  }
+  function pc(a,b){if(!b)return '0 %';var x=a/b*100;return (x&&x<10?x.toFixed(1).replace('.',','):Math.round(x))+' %'}
+  // ein Satz dazu, wo die meisten aussteigen, erst wenn genug Besucher da sind
+  function satzFuer(v,d,f,a,l){
+    if(v<30)return 'Ab etwa 30 Besuchern steht hier, an welcher Stelle die meisten aussteigen.';
+    if(f/v<.1)return 'Die meisten gehen, bevor sie die Registrierung öffnen: '+nf.format(v-f)+' von '+nf.format(v)+'.'+(d/v>=.1?' In die Demo schauen '+pc(d,v)+'.':' Auch die Demo öffnen nur '+pc(d,v)+'.');
+    if(f>=5&&a/f<.5)return 'Viele öffnen die Registrierung, legen aber kein Konto an: '+nf.format(Math.max(0,f-a))+' von '+nf.format(f)+'.';
+    if(a>=5&&l/a<.5)return 'Die meisten neuen Konten verbinden noch keine Börse: '+nf.format(a-l)+' von '+nf.format(a)+'.';
+    return '';
+  }
+  function quellen(q){
+    if(!q||!q.length)return '<div class="empty">Noch keine Daten.</div>';
+    var z=function(n){return '<td'+(n?'':' class="z"')+'>'+nf.format(n||0)+'</td>'};
+    return '<table class="tb"><tr><th>Quelle</th><th>Besucher</th><th>Demo</th><th>Registrierung</th></tr>'+q.map(function(i){return '<tr><td>'+esc(SRC[i.k]||i.k)+'</td>'+z(i.n)+z(i.demo)+z(i.form)+'</tr>'}).join('')+'</table>';
   }
   function pct(a,b){return b?Math.round(a/b*100):0}
   function render(s){
     var vis=s.visitors||0, prev=s.visitors_prev||0;
-    var delta=prev?Math.round((vis-prev)/prev*100):null;
-    var dTxt=days===0?'<div class="d n">seit Beginn der Zählung</div>':(delta===null?'<div class="d n">kein Vergleich möglich</div>':'<div class="d'+(delta<0?' neg':'')+'">'+(delta<0?'▼ ':'▲ ')+Math.abs(delta)+' % zum Vorzeitraum</div>');
     var peak=null;(s.daily||[]).forEach(function(d){if(!peak||d.v>peak.v)peak=d});
     var dev=s.devices||{},dt=(dev.mobile||0)+(dev.tablet||0)+(dev.desktop||0);
     var devTxt=dt?'📱 Handy '+pct(dev.mobile||0,dt)+' % · 💻 PC '+pct(dev.desktop||0,dt)+' %'+(pct(dev.tablet||0,dt)>=1?' · Tablet '+pct(dev.tablet,dt)+' %':''):'';
-    var f=[[vis,'Besucher','#7f0df2'],[s.cta||0,'Klick auf „Kostenlos testen“ / App','#7f0df2'],[s.signups||0,'Konto erstellt','#7f0df2'],[s.paying_new||0,'Abo abgeschlossen','#10b981']];
-    var fm=Math.max(1,vis);
+    var acc=s.signups||0,demo=s.demo||0,form=s.form||0;
+    var dl=function(n,p){return days===0?'<div class="d n">seit Beginn der Zählung</div>':(!(p>=10)?'<div class="d n">Vorzeitraum: '+(p||0)+'</div>':(function(x){return '<div class="d'+(x<0?' neg':'')+'">'+(x<0?'▼ ':'▲ ')+Math.abs(x)+' % zum Vorzeitraum</div>'})(Math.round((n-p)/p*100)))};
+    var st=[[vis,'Besucher','Website oder Demo',vis,0],[demo,'Demo geöffnet',pc(demo,vis)+' der Besucher',vis,0],[form,'Registrierung geöffnet',pc(form,vis)+' der Besucher',vis,0],
+      [acc,'Konto erstellt',acc?nf.format(s.confirmed||0)+' mit bestätigter E-Mail':pc(acc,vis)+' der Besucher',vis,1],[s.linked||0,'Börse verbunden',acc?pc(s.linked||0,acc)+' der neuen Konten':'noch kein neues Konto',vis,1],[s.paying_new||0,'Abo abgeschlossen',acc?pc(s.paying_new||0,acc)+' der neuen Konten':'noch kein neues Konto',vis,1]];
+    var hoehe=function(n){return n?Math.max(2.5,Math.min(100,n/Math.max(1,vis)*100)).toFixed(1):0};
+    var since=s.app_since,note='';
+    if(!since)note='Demo und Registrierung werden erst seit Version 1.53 gezählt. Hier erscheinen Zahlen, sobald der erste Besucher sie öffnet.';
+    else if(since>s.from)note='Demo und Registrierung werden erst seit dem '+new Date(since).toLocaleDateString('de-DE')+' gezählt. Für die Tage davor fehlen sie hier.';
+    var satz=note?'':satzFuer(vis,demo,form,acc,s.linked||0);
     $('body').innerHTML=
       '<div class="grid4">'+
-        '<div class="card"><div class="k">Besucher</div><div class="v">'+nf.format(vis)+'</div>'+dTxt+'</div>'+
-        '<div class="card"><div class="k">Seitenaufrufe</div><div class="v">'+nf.format(s.views||0)+'</div><div class="d n">Ø '+(vis?(s.views/vis).toFixed(1).replace('.',','):'0')+' Seiten pro Besuch</div></div>'+
-        '<div class="card"><div class="k">Setup-Downloads</div><div class="v">'+nf.format(s.downloads||0)+'</div><div class="d">'+pct(s.downloads||0,vis)+' % der Besucher</div></div>'+
-        '<div class="card"><div class="k">Neue Konten</div><div class="v">'+nf.format(s.signups||0)+'</div><div class="d">davon '+nf.format(s.paying_new||0)+' zahlend · gesamt '+nf.format(s.paying_total||0)+' Abos</div></div>'+
+        '<div class="card"><div class="k">Besucher</div><div class="v">'+nf.format(vis)+'</div>'+dl(vis,prev)+'</div>'+
+        '<div class="card"><div class="k">Demo geöffnet</div><div class="v">'+nf.format(demo)+'</div>'+dl(demo,s.demo_prev)+'</div>'+
+        '<div class="card"><div class="k">Neue Konten</div><div class="v">'+nf.format(acc)+'</div>'+dl(acc,s.signups_prev)+'</div>'+
+        '<div class="card"><div class="k">Zahlende Kunden</div><div class="v">'+nf.format(s.paying_total||0)+'</div><div class="d n">insgesamt, davon '+nf.format(s.paying_new||0)+' aus neuen Konten</div></div>'+
       '</div>'+
+      '<div class="card weg"><div class="ct"><div><h3>Vom Besuch zum Abo</h3>'+(satz?'<p>'+satz+'</p>':'')+'</div></div><div class="st">'+
+        st.map(function(r){return '<div class="s'+(r[4]?' k2':'')+'"><div class="col" style="--w:'+hoehe(r[0])+'%"><i class="'+(r[0]?'':'nul')+'" style="height:'+hoehe(r[0])+'%"></i></div><b>'+nf.format(r[0])+'</b><span>'+r[1]+'</span><small>'+r[2]+'</small></div>'}).join('')+
+      '</div>'+(note?'<div class="note">'+note+'</div>':'')+'</div>'+
       '<div class="row"><div class="card"><div class="ct"><h3>Besucher pro Tag</h3>'+(peak&&peak.v>0&&s.daily.length>1?'<span class="tag">Spitze '+new Date(peak.d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' · '+peak.v+'</span>':'')+'</div>'+chart(s.daily||[])+'</div>'+
-      '<div class="card"><div class="ct"><h3>Woher sie kommen</h3></div>'+bars(s.sources,'#7f0df2',function(k){return SRC[k]||k})+'</div></div>'+
+      '<div class="card"><div class="ct"><h3>Woher sie kommen</h3></div>'+quellen(s.sources)+'</div></div>'+
       '<div class="row3">'+
-        '<div class="card"><div class="ct"><h3>Beliebteste Seiten</h3></div>'+bars(s.pages,'#3b82f6',function(k){return PAGE[k]||k})+'</div>'+
-        '<div class="card"><div class="ct"><h3>Länder & Geräte</h3></div>'+bars(s.countries,'#10b981',function(k){return FLAG[k]||('🌐 '+k)})+(devTxt?'<div class="bl" style="margin-top:4px"><span>'+devTxt+'</span></div>':'')+'</div>'+
-        '<div class="card"><div class="ct"><h3>Vom Besuch zum Kunden</h3></div><div class="fun">'+f.map(function(r){return '<div class="fs"><div class="n">'+nf.format(r[0])+'</div><div class="bx"><div class="t">'+r[1]+'</div><div class="bt"><i style="width:'+Math.max(r[0]?1.5:0,Math.min(100,r[0]/fm*100)).toFixed(1)+'%;background:'+r[2]+'"></i></div></div></div>'}).join('')+'</div></div>'+
-      '</div>';
+        '<div class="card"><div class="ct"><h3>Beliebteste Seiten</h3><span class="tag">'+nf.format(s.views||0)+' Aufrufe</span></div>'+bars(s.pages,'#3b82f6',function(k){return PAGE[k]||k})+'</div>'+
+        '<div class="card"><div class="ct"><h3>In der Demo angesehen</h3></div>'+bars(s.demo_pages,'#a855f7',function(k){k=k.replace('/demo/','');return DEMO[k]||k})+'</div>'+
+        '<div class="card"><div class="ct"><h3>Länder und Geräte</h3></div>'+bars(s.countries,'#10b981',function(k){return FLAG[k]||('🌐 '+k)})+(devTxt?'<div class="bl" style="margin-top:4px"><span>'+devTxt+'</span></div>':'')+'</div>'+
+      '</div>'+
+      '<p class="own">Deine eigenen Besuche zählen nicht mit: Sobald du diese Seite öffnest, wird dieses Gerät für den Tag aus Website und Demo herausgerechnet.</p>';
   }
   async function load(){
     $('body').innerHTML='<div class="loading">Lädt …</div>';
     var r=await sb.rpc('qx_stats',{p_days:days});
+    // eigenes Gerät für heute herausnehmen, danach einmal frisch laden
+    if(!r.error&&!eigen){eigen=true;try{await fetch(SB_URL+'/functions/v1/track?apikey='+SB_KEY,{method:'POST',body:JSON.stringify({e:'own'}),headers:{'content-type':'text/plain'}});r=await sb.rpc('qx_stats',{p_days:days})}catch(e){}}
     if(r.error){
       if(/forbidden|42501|permission/i.test((r.error.message||'')+(r.error.code||''))){$('deniedTxt').textContent='Das Konto '+(session.user.email||'')+' ist nicht als Admin freigeschaltet.';show('vDenied');return}
       $('body').innerHTML='<div class="card"><div class="empty">Fehler beim Laden: '+esc(r.error.message)+'</div></div>';return;
